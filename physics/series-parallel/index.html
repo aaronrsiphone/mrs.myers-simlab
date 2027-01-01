@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series and parallel circuits | Mrs. Myers' Sim Lab</title>
+<meta name="description" content="Predict, test and explain how current behaves in series and parallel bulb circuits.">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#f6f8f7;--card:#fff;--ink:#17231f;--soft:#4b5b55;--line:#c3cec9;--edge:#6d7d76;--phy:#8a4b00;--on-phy:#fff;--bad:#a3261b;--good:#1c6b45}
+@media (prefers-color-scheme:dark){:root{--bg:#121a17;--card:#1a2420;--ink:#eaf1ee;--soft:#a9bab3;--line:#35443e;--edge:#82938b;--phy:#f2b366;--on-phy:#20140a;--bad:#ff9d90;--good:#74d3a2}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:68rem;margin:0 auto;padding:0 1rem}
+header{padding-top:1.25rem;padding-bottom:1.5rem}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:1rem 0 0;text-wrap:balance}
+h2{font-size:1.5rem;line-height:1.25;margin:0 0 .75rem}
+h3{font-size:1.1rem;line-height:1.35;margin:1.5rem 0 .5rem}
+p,ul,ol{margin:0 0 .9rem;max-width:42rem}
+ul,ol{padding-left:1.4rem}
+li{margin-bottom:.35rem}
+a{color:var(--phy)}
+main>section{border-top:1px solid var(--line);padding:1.75rem 0}
+.soft{color:var(--soft)}
+.step{color:var(--phy)}
+:focus-visible{outline:3px solid var(--phy);outline-offset:3px}
+h2:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+fieldset{border:0;padding:0;margin:0 0 1.25rem;min-width:0}
+legend{padding:0;margin-bottom:.4rem;font-weight:650}
+.choice{display:flex;align-items:center;gap:.7rem;min-height:2.75rem;padding:.4rem .8rem;margin-bottom:.4rem;max-width:42rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--card);cursor:pointer}
+.choice:has(input:checked){border-color:var(--phy);box-shadow:inset 0 0 0 1px var(--phy)}
+.choice input{flex:none;width:1.2rem;height:1.2rem;margin:0;accent-color:var(--phy)}
+fieldset:disabled .choice{cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:.5rem}
+.row .choice{margin:0}
+button{font:inherit;min-height:2.75rem;padding:.4rem 1rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--phy);border-color:var(--phy);color:var(--on-phy);font-weight:650}
+textarea{display:block;width:100%;max-width:42rem;font:inherit;padding:.6rem .8rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--card);color:var(--ink);resize:vertical}
+.field{display:block;font-weight:650;margin-bottom:.4rem}
+.error{color:var(--bad);font-weight:650}
+.pic{display:block;width:100%;height:auto;background:#101c18;border-radius:.75rem}
+.pic text{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f3f7f5;paint-order:stroke;stroke:#101c18;stroke-width:4px;stroke-linejoin:round}
+.pic text.in{stroke:none}
+.small{max-width:27rem}
+.lab{display:grid;gap:1.25rem;margin-top:1rem}
+.lab>*{min-width:0}
+@media (min-width:52rem){
+ .lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"c k" "c b" "m b";gap:1rem 2rem}
+ .circuit{grid-area:c}.controls{grid-area:k}.bulbs{grid-area:b}.meters{grid-area:m}
+ .compare{grid-template-columns:1fr 1fr}
+}
+.circuit .row{margin-top:.75rem}
+.slide{margin-bottom:.6rem}
+.slide label{display:flex;justify-content:space-between;gap:1rem;font-weight:650}
+.slide output,td{font-variant-numeric:tabular-nums}
+.slide div{display:flex;align-items:center;gap:.6rem}
+.slide input{flex:1;min-width:0;height:2.75rem;margin:0;accent-color:var(--phy)}
+.slide button{flex:none;width:2.75rem;padding:0;font-size:1.3rem;line-height:1}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;font-weight:650;padding-bottom:.3rem}
+th,td{text-align:left;padding:.4rem .5rem .4rem 0;border-bottom:1px solid var(--line);font-weight:400}
+thead th{color:var(--soft);font-size:.95rem}
+#log th,#log td{white-space:nowrap;padding-right:1.25rem}
+.compare{display:grid;gap:1rem;margin-bottom:1.25rem;max-width:56rem}
+@media (min-width:52rem){.compare{grid-template-columns:1fr 1fr}}
+.compare>div{border:1px solid var(--line);border-radius:.75rem;background:var(--card);padding:1rem}
+.compare h3{margin-top:0}
+.compare p:last-child{margin-bottom:0}
+details{max-width:42rem;margin-bottom:.9rem}
+summary{cursor:pointer;min-height:2.75rem;padding:.55rem 0;font-weight:650;color:var(--phy)}
+.q{margin-bottom:2rem}
+.fb{margin-top:.75rem;min-height:1.5em}
+.fb b.yes{color:var(--good)}.fb b.no{color:var(--bad)}
+footer{padding-bottom:3rem}
+</style>
+</head>
+<body>
+<header>
+<a href="../../">Mrs. Myers' Sim Lab</a>
+<h1>Series and parallel circuits</h1>
+</header>
+<main>
+
+<section aria-labelledby="h1h">
+<h2 id="h1h"><span class="step">1.</span> One bulb fails. What happens to the rest?</h2>
+<p>One bulb in a string of lights burns out. Sometimes the whole string goes dark. Sometimes only that bulb does. Why?</p>
+<svg class="pic small" viewBox="0 0 360 150" role="img" aria-label="Two strings of five lights, each with one failed bulb marked with an X. In string A every bulb is dark. In string B the other four bulbs are still lit." id="hook"></svg>
+</section>
+
+<section aria-labelledby="h2h">
+<h2 id="h2h"><span class="step">2.</span> Predict</h2>
+<p>Here are two identical bulbs connected in series, which means one after the other in a single loop. Bulb 1 is the first one after the battery's + terminal.</p>
+<svg class="pic small" viewBox="0 0 360 285" role="img" aria-label="A battery and two identical bulbs in one loop. From the battery's plus terminal the wire goes to bulb 1, then bulb 2, then back to the minus terminal." id="ppic"></svg>
+<form id="pform" autocomplete="off" novalidate style="margin-top:1.25rem">
+<fieldset id="pset">
+<fieldset><legend>Which bulb will be brighter?</legend>
+<label class="choice"><input type="radio" name="ans" value="first">Bulb 1 will be brighter</label>
+<label class="choice"><input type="radio" name="ans" value="second">Bulb 2 will be brighter</label>
+<label class="choice"><input type="radio" name="ans" value="same">They will be equally bright</label>
+</fieldset>
+<fieldset><legend>How sure are you?</legend><div class="row">
+<label class="choice"><input type="radio" name="conf" value="Just guessing">Just guessing</label>
+<label class="choice"><input type="radio" name="conf" value="Fairly sure">Fairly sure</label>
+<label class="choice"><input type="radio" name="conf" value="Very sure">Very sure</label>
+</div></fieldset>
+<fieldset><legend>Which reason is closest to yours?</legend>
+<label class="choice"><input type="radio" name="why" value="The first bulb uses up some of the current.">The first bulb uses up some of the current.</label>
+<label class="choice"><input type="radio" name="why" value="The current gets stronger as it goes around.">The current gets stronger as it goes around.</label>
+<label class="choice"><input type="radio" name="why" value="The same current goes through both bulbs.">The same current goes through both bulbs.</label>
+<label class="choice"><input type="radio" name="why" value="I have a different reason.">I have a different reason.</label>
+</fieldset>
+<label class="field" for="own">Your reason in your own words (optional)</label>
+<textarea id="own" rows="2" maxlength="600"></textarea>
+<p class="soft" style="margin-top:.4rem">What you type stays on this page and disappears when you close or reload it.</p>
+<button class="main" type="submit">Lock in my prediction</button>
+</fieldset>
+<p class="error" id="perr" role="alert"></p>
+<p id="pdone" hidden>Your prediction is locked in. Now test it.</p>
+</form>
+</section>
+
+<section aria-labelledby="h3h">
+<h2 id="h3h" tabindex="-1"><span class="step">3.</span> Observe</h2>
+<p class="soft" id="lock3">Lock in your prediction to open the circuit lab.</p>
+<div id="lab" hidden>
+<p>An ammeter measures current. The ammeters here are labeled A1, A2 and so on. A bulb's brightness follows its power, in watts.</p>
+<ol>
+<li><b>Test your prediction.</b> Choose two bulbs in series and keep their resistances equal. Compare the bulbs, then compare the ammeters.</li>
+<li><b>Watch the battery.</b> Keep the voltage the same. Record one bulb, two in series and two in parallel. Compare the battery current.</li>
+<li><b>Break the string.</b> Remove a bulb in series, then in parallel.</li>
+<li><b>Challenge.</b> Make one bulb 10 Ω and the other 20 Ω. Which is brighter in series? In parallel?</li>
+</ol>
+<fieldset id="modes" style="margin-bottom:0"><legend>Circuit</legend><div class="row">
+<label class="choice"><input type="radio" name="mode" value="one" autocomplete="off" checked>One bulb</label>
+<label class="choice"><input type="radio" name="mode" value="series" autocomplete="off">Two in series</label>
+<label class="choice"><input type="radio" name="mode" value="parallel" autocomplete="off">Two in parallel</label>
+</div></fieldset>
+
+<div class="lab">
+<div class="circuit">
+<svg class="pic" viewBox="0 0 360 285" role="img" id="pic"></svg>
+<div class="row"><button type="button" id="play"></button></div>
+<p class="soft" style="margin:.6rem 0 0">Blue dots stand for moving charge, drawn in the direction of conventional current (+ to −). They aren't to scale. Faster dots mean more current.</p>
+</div>
+<div class="controls" role="group" aria-label="Circuit controls">
+<div class="slide"><label for="v">Battery voltage <output id="vo" for="v"></output></label>
+<div><button type="button" data-for="v" data-d="-1" aria-label="Lower battery voltage">−</button><input type="range" id="v" min="1.5" max="12" step="0.5" value="6" autocomplete="off"><button type="button" data-for="v" data-d="1" aria-label="Raise battery voltage">+</button></div></div>
+<div class="slide"><label for="r1">Bulb 1 resistance <output id="r1o" for="r1"></output></label>
+<div><button type="button" data-for="r1" data-d="-1" aria-label="Lower bulb 1 resistance">−</button><input type="range" id="r1" min="5" max="50" step="1" value="10" autocomplete="off"><button type="button" data-for="r1" data-d="1" aria-label="Raise bulb 1 resistance">+</button></div></div>
+<div class="slide" id="r2box"><label for="r2">Bulb 2 resistance <output id="r2o" for="r2"></output></label>
+<div><button type="button" data-for="r2" data-d="-1" aria-label="Lower bulb 2 resistance">−</button><input type="range" id="r2" min="5" max="50" step="1" value="10" autocomplete="off"><button type="button" data-for="r2" data-d="1" aria-label="Raise bulb 2 resistance">+</button></div></div>
+<div class="row"><button type="button" id="t1"></button><button type="button" id="t2"></button><button type="button" id="reset">Reset circuit</button></div>
+</div>
+<div class="bulbs">
+<table id="btab"><caption>Readings</caption><thead><tr><th scope="col">Part</th><th scope="col">Current</th><th scope="col">Voltage</th><th scope="col">Power</th></tr></thead><tbody></tbody></table>
+<p class="soft" style="margin:.5rem 0 .75rem">Readings are rounded, so the last digit of a total may be off by one.</p>
+<button type="button" id="rec">Record this setup</button>
+</div>
+<div class="meters">
+<table id="mtab"><caption>Ammeters</caption><thead><tr><th scope="col">Ammeter</th><th scope="col">Where it is</th><th scope="col">Current</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+<p class="sr" role="status" id="live"></p>
+
+<div id="logbox" hidden>
+<h3 id="logh">Your recorded setups</h3>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="logh"><table id="log"><thead><tr><th scope="col">Setup</th><th scope="col">Battery</th><th scope="col">Battery current</th><th scope="col">Bulb 1</th><th scope="col">Bulb 2</th></tr></thead><tbody></tbody></table></div>
+<button type="button" id="clear" style="margin-top:.75rem">Clear recorded setups</button>
+</div>
+
+<details style="margin-top:1rem"><summary>Hint: where should I look?</summary>
+<ul>
+<li>In series, trace the loop with your finger. Is there anywhere for charge to leave it?</li>
+<li>In parallel, how many separate paths connect one side of the battery to the other?</li>
+<li>After you remove a bulb, does any complete loop remain?</li>
+</ul></details>
+</div>
+</section>
+
+<section aria-labelledby="h4h">
+<h2 id="h4h"><span class="step">4.</span> Explain</h2>
+<p class="soft" id="lock4">This opens after you test two equal bulbs in series in the circuit lab.</p>
+<div id="explain" hidden>
+<div class="compare">
+<div><h3>You predicted</h3><p id="xp"></p><p id="xw"></p><p id="xo" hidden></p></div>
+<div><h3>The circuit showed</h3><p id="xr"></p><p id="xm"></p></div>
+</div>
+<p id="xq"></p>
+<label class="field" for="e1">What accounts for any difference between your prediction and the result? Use the ammeter readings.</label>
+<textarea id="e1" rows="3" maxlength="1200" autocomplete="off"></textarea>
+<label class="field" for="e2" style="margin-top:1rem">Does the battery supply the same current no matter what is connected? What did you see that tells you?</label>
+<textarea id="e2" rows="3" maxlength="1200" autocomplete="off"></textarea>
+<label class="field" for="e3" style="margin-top:1rem">Go back to the two strings of lights. How do you think each one is wired, and why?</label>
+<textarea id="e3" rows="3" maxlength="1200" autocomplete="off"></textarea>
+<p class="soft" style="margin-top:.4rem">Nothing here is saved or sent. Copy your answers to paper if your teacher asks for them.</p>
+</div>
+</section>
+
+<section aria-labelledby="h5h">
+<h2 id="h5h"><span class="step">5.</span> Check</h2>
+<p class="soft" id="lock5">Lock in your prediction to open the practice questions.</p>
+<div id="check" hidden>
+<p>These are for practice. You can change your answer and try again.</p>
+<div id="qs"></div>
+<button type="button" id="again">Start over</button>
+</div>
+</section>
+
+<section aria-labelledby="h6h">
+<h2 id="h6h">What this model leaves out</h2>
+<ul>
+<li>A real bulb's resistance rises as its filament heats up. Here it stays at the value you set.</li>
+<li>A real battery has internal resistance, so its voltage drops a little when it supplies more current. This one is ideal.</li>
+<li>Real wires and ammeters have some resistance. Here they have none.</li>
+<li>These bulbs never burn out, even at a power that would destroy a real small bulb. The glow is scaled to fit the screen, so use the watts to compare brightness.</li>
+<li>In a metal wire, the charges that move are electrons. They drift from − to +, opposite to the dots, and far more slowly.</li>
+<li>Many real light strings combine series and parallel wiring. Some bulbs also have a bypass that keeps the rest lit when one burns out.</li>
+</ul>
+</section>
+</main>
+<footer class="soft">The numbers on this page are calculated from Ohm's law. They aren't measurements of real bulbs.</footer>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const PANEL="#101c18", WIRE="#c58d57";
+
+/* ---------- Model: ideal battery, ideal wires, bulbs as fixed resistors ----------
+   Voltage is null when a bulb carries no current; the page shows "not shown". */
+function solve(s){
+  const two=s.mode!=="one", on1=s.in1, on2=two&&s.in2;
+  let i1=0,i2=0,total=0;
+  if(s.mode==="series"){
+    if(on1&&on2) i1=i2=total=s.v/(s.r1+s.r2);
+  }else{
+    if(on1) i1=s.v/s.r1;
+    if(on2) i2=s.v/s.r2;
+    total=i1+i2;
+  }
+  return {i1,i2,total,
+    v1:i1>0?i1*s.r1:null, v2:i2>0?i2*s.r2:null,
+    p1:i1*i1*s.r1, p2:i2*i2*s.r2, pb:s.v*total};
+}
+function num(x){
+  if(x===0) return "0";
+  return x.toFixed(x>=0.1?2:x>=0.01?3:4);
+}
+const A=x=>num(x)+" A", W=x=>num(x)+" W", V=x=>x===null?"not shown":num(x)+" V";
+
+const start={mode:"one",v:6,r1:10,r2:10,in1:true,in2:true};
+let s={...start}, now=solve(s);
+const NAMES={one:"One bulb",series:"Two in series",parallel:"Two in parallel"};
+
+/* ---------- Drawing ---------- */
+const MAXP=12*12/5;                       // brightest bulb the sliders allow
+const glow=p=>Math.pow(p/MAXP,0.4);       // rises with power, spread out so dim bulbs differ
+
+function bulb(x,y,name,r,p,inPlace,id,blank){
+  let h="";
+  if(!inPlace){
+    h+=`<rect x="${x-20}" y="${y-5}" width="40" height="10" fill="${PANEL}"/>`+
+       `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#9fb0a9" stroke-width="2" stroke-dasharray="4 5"/>`+
+       `<circle cx="${x-20}" cy="${y}" r="4" fill="${WIRE}"/><circle cx="${x+20}" cy="${y}" r="4" fill="${WIRE}"/>`;
+  }else{
+    const g=blank?0:glow(p);
+    if(g>0){
+      h+=`<radialGradient id="${id}"><stop offset="0.25" stop-color="#ffd75e" stop-opacity="${(0.25+0.75*g).toFixed(3)}"/><stop offset="1" stop-color="#ffd75e" stop-opacity="0"/></radialGradient>`+
+         `<circle cx="${x}" cy="${y}" r="${(22+38*g).toFixed(1)}" fill="url(#${id})"/>`;
+    }
+    h+=`<circle cx="${x}" cy="${y}" r="20" fill="${PANEL}"/>`+
+       `<circle cx="${x}" cy="${y}" r="20" fill="#ffd75e" fill-opacity="${(g*0.95).toFixed(3)}" stroke="#e6eeea" stroke-width="2"/>`+
+       `<path d="M${x-20} ${y}h8l4 -8 5 16 6 -16 5 16 4 -8h8" fill="none" stroke="${g>0.3?"#5a3200":"#e0b070"}" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  h+=`<text x="${x}" y="${y-29}" text-anchor="middle">${name}</text>`;
+  if(!blank) h+=`<text x="${x}" y="${y+39}" text-anchor="middle">${inPlace?r+" Ω, "+W(p):"removed"}</text>`;
+  return h;
+}
+function meter(x,y,n,val,tx,ty,anchor){
+  return `<circle cx="${x}" cy="${y}" r="14" fill="#f3f7f5" stroke="#8fa39b" stroke-width="2"/>`+
+    `<text class="in" x="${x}" y="${y+5}" text-anchor="middle" style="fill:#101c18">A${n}</text>`+
+    `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${A(val)}</text>`;
+}
+function battery(v,blank){
+  return `<rect x="122" y="232" width="110" height="36" rx="5" fill="#2f6f9f" stroke="#e6eeea" stroke-width="2"/>`+
+    `<rect x="113" y="242" width="9" height="16" rx="2" fill="#e6eeea"/>`+
+    `<text class="in" x="136" y="255" text-anchor="middle" style="font-size:18px">+</text>`+
+    `<text class="in" x="219" y="255" text-anchor="middle" style="font-size:18px">−</text>`+
+    `<text class="in" x="177" y="255" text-anchor="middle">${blank?"Battery":v.toFixed(1)+" V"}</text>`;
+}
+/* Wire paths, listed in the direction of conventional current.
+   "gap" holds the bulbs on that path, as [bulb number, x, y]. */
+function paths(mode){
+  if(mode==="parallel") return [
+    {i:"total",pts:[[320,150],[320,250],[40,250],[40,150]],gap:[]},
+    {i:"i1",pts:[[40,150],[40,50],[320,50],[320,150]],gap:[[1,200,50]]},
+    {i:"i2",pts:[[40,150],[320,150]],gap:[[2,200,150]]}];
+  return [{i:"total",pts:[[180,250],[40,250],[40,90],[320,90],[320,250],[180,250]],
+    gap:mode==="one"?[[1,180,90]]:[[1,110,90],[2,250,90]]}];
+}
+const wires=mode=>paths(mode).map(p=>`<path d="M${p.pts.map(q=>q.join(" ")).join("L")}" fill="none" stroke="${WIRE}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+
+function parts(){
+  const n=now;
+  if(s.mode==="one") return battery(s.v)+bulb(180,90,"Bulb 1",s.r1,n.p1,s.in1,"g1")+
+    meter(40,170,1,n.total,60,175,"start")+meter(320,170,2,n.total,300,175,"end");
+  if(s.mode==="series") return battery(s.v)+bulb(110,90,"Bulb 1",s.r1,n.p1,s.in1,"g1")+bulb(250,90,"Bulb 2",s.r2,n.p2,s.in2,"g2")+
+    meter(40,170,1,n.total,60,175,"start")+meter(180,90,2,n.total,180,68,"middle")+meter(320,170,3,n.total,300,175,"end");
+  return battery(s.v)+bulb(200,50,"Bulb 1",s.r1,n.p1,s.in1,"g1")+bulb(200,150,"Bulb 2",s.r2,n.p2,s.in2,"g2")+
+    meter(40,205,1,n.total,60,210,"start")+meter(100,50,2,n.i1,100,28,"middle")+
+    meter(100,150,3,n.i2,100,128,"middle")+meter(320,205,4,n.total,300,210,"end");
+}
+function meterRows(){
+  const n=now;
+  if(s.mode==="one") return [["A1","Before the bulb",n.total],["A2","After the bulb",n.total]];
+  if(s.mode==="series") return [["A1","Before bulb 1",n.total],["A2","Between the bulbs",n.total],["A3","After bulb 2",n.total]];
+  return [["A1","Leaving the battery",n.total],["A2","Bulb 1's branch",n.i1],["A3","Bulb 2's branch",n.i2],["A4","Returning to the battery",n.total]];
+}
+
+/* Moving charges: even spacing, speed proportional to current. */
+const SPACING=20, SPEED=40;  // drawing units; units per second per ampere
+$("pic").innerHTML='<g id="gw"></g><g id="gd"></g><g id="gp"></g>';
+let tracks=[];
+function buildTracks(){
+  $("gw").innerHTML=wires(s.mode);
+  const g=$("gd"); g.textContent="";
+  tracks=paths(s.mode).map(p=>{
+    const segs=[]; let len=0;
+    for(let k=1;k<p.pts.length;k++){
+      const [x0,y0]=p.pts[k-1],[x1,y1]=p.pts[k],l=Math.abs(x1-x0)+Math.abs(y1-y0);
+      segs.push({x0,y0,dx:(x1-x0)/l,dy:(y1-y0)/l,l,at:len}); len+=l;
+    }
+    const dots=[];
+    for(let k=0;k<len/SPACING;k++){
+      const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("r","3.4"); c.setAttribute("fill","#9be4ff"); c.setAttribute("stroke",PANEL);
+      g.appendChild(c); dots.push(c);
+    }
+    return {i:p.i,gap:p.gap,segs,dots,phase:SPACING/2};
+  });
+}
+function placeDots(){
+  for(const t of tracks) t.dots.forEach((c,k)=>{
+    const d=k*SPACING+t.phase;
+    let q=t.segs[0]; for(const z of t.segs) if(d>=z.at) q=z;
+    const x=q.x0+q.dx*(d-q.at), y=q.y0+q.dy*(d-q.at);
+    const gone=t.gap.some(([b,bx,by])=>!s["in"+b]&&Math.abs(x-bx)<24&&Math.abs(y-by)<2);
+    c.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    c.setAttribute("visibility",gone?"hidden":"visible");
+  });
+}
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+let playing=!calm.matches, seen=true, raf=0, last=0;
+function tick(t){
+  raf=0;
+  const dt=Math.min(0.04,(t-last)/1000); last=t;
+  for(const k of tracks) k.phase=(k.phase+now[k.i]*SPEED*dt)%SPACING;
+  placeDots(); run();
+}
+function run(){
+  const go=playing&&seen&&now.total>0&&!$("lab").hidden;
+  if(go&&!raf){ if(!last) last=performance.now(); raf=requestAnimationFrame(tick); }
+  if(!go){ cancelAnimationFrame(raf); raf=0; last=0; }
+  $("play").textContent=playing?"Pause moving charges":"Play moving charges";
+}
+$("play").onclick=()=>{playing=!playing;run();};
+calm.addEventListener("change",()=>{playing=!calm.matches;run();});
+if("IntersectionObserver" in window) new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;run();}).observe($("pic"));
+
+/* ---------- Page updates ---------- */
+function fill(tbody,rows){
+  tbody.textContent="";
+  for(const r of rows){
+    const tr=tbody.insertRow();
+    r.forEach((c,k)=>{
+      const cell=document.createElement(k?"td":"th");
+      if(!k) cell.scope="row";
+      cell.textContent=c; tr.appendChild(cell);
+    });
+  }
+}
+let prediction=null, tested=null, liveTimer=0, builtMode="";
+function describe(){
+  const n=now, two=s.mode!=="one";
+  const b=(k,p)=>s["in"+k]?`Bulb ${k}: ${W(p)}.`:`Bulb ${k} is removed.`;
+  return `${NAMES[s.mode]}. ${n.total===0?"No complete loop. ":""}Battery current ${A(n.total)}. ${b(1,n.p1)}${two?" "+b(2,n.p2):""}`;
+}
+function render(){
+  now=solve(s);
+  const n=now, two=s.mode!=="one";
+  $("vo").textContent=s.v.toFixed(1)+" V"; $("r1o").textContent=s.r1+" Ω"; $("r2o").textContent=s.r2+" Ω";
+  $("v").value=s.v; $("r1").value=s.r1; $("r2").value=s.r2;
+  $("v").setAttribute("aria-valuetext",s.v.toFixed(1)+" volts");
+  $("r1").setAttribute("aria-valuetext",s.r1+" ohms"); $("r2").setAttribute("aria-valuetext",s.r2+" ohms");
+  $("r2box").hidden=$("t2").hidden=!two;
+  $("t1").textContent=s.in1?"Remove bulb 1":"Put bulb 1 back";
+  $("t2").textContent=s.in2?"Remove bulb 2":"Put bulb 2 back";
+  const rows=[["Bulb 1"+(s.in1?"":" (removed)"),A(n.i1),V(n.v1),W(n.p1)]];
+  if(two) rows.push(["Bulb 2"+(s.in2?"":" (removed)"),A(n.i2),V(n.v2),W(n.p2)]);
+  rows.push(["Battery",A(n.total),V(s.v),W(n.pb)]);
+  fill($("btab").tBodies[0],rows);
+  fill($("mtab").tBodies[0],meterRows().map(r=>[r[0],r[1],A(r[2])]));
+  if(builtMode!==s.mode){ buildTracks(); builtMode=s.mode; }
+  $("gp").innerHTML=parts();
+  placeDots();
+  $("pic").setAttribute("aria-label","Circuit drawing. "+describe());
+  clearTimeout(liveTimer);
+  if(prediction){
+    liveTimer=setTimeout(()=>{$("live").textContent=describe();},700);
+    if(s.mode==="series"&&s.r1===s.r2&&s.in1&&s.in2){ tested={...n,v:s.v,r:s.r1}; showExplain(); }
+  }
+  run();
+}
+for(const id of ["v","r1","r2"]) $(id).oninput=e=>{s[id]=+e.target.value;render();};
+document.querySelectorAll("[data-for]").forEach(b=>b.onclick=()=>{
+  const r=$(b.dataset.for);
+  s[r.id]=Math.min(+r.max,Math.max(+r.min,s[r.id]+b.dataset.d*r.step)); render();
+});
+document.querySelectorAll("[name=mode]").forEach(r=>r.onchange=()=>{s.mode=r.value;render();});
+$("t1").onclick=()=>{s.in1=!s.in1;render();};
+$("t2").onclick=()=>{s.in2=!s.in2;render();};
+$("reset").onclick=()=>{s={...start,mode:s.mode};render();};
+
+let log=[];
+function showLog(){ $("logbox").hidden=!log.length; fill($("log").tBodies[0],log); }
+$("rec").onclick=()=>{
+  const b=(k,r,p)=>s["in"+k]?`${r} Ω, ${W(p)}`:"removed";
+  log.push([NAMES[s.mode],s.v.toFixed(1)+" V",A(now.total),b(1,s.r1,now.p1),s.mode==="one"?"none":b(2,s.r2,now.p2)]);
+  if(log.length>12) log.shift();
+  showLog();
+  clearTimeout(liveTimer); $("live").textContent=`Recorded. ${log.length} in the table.`;
+};
+$("clear").onclick=()=>{log=[];showLog();$("rec").focus();};
+
+/* ---------- Predict and explain ---------- */
+const ANS={first:"Bulb 1 would be brighter.",second:"Bulb 2 would be brighter.",same:"Both bulbs would be equally bright."};
+$("pform").onsubmit=e=>{
+  e.preventDefault();
+  const f=e.target, miss=[["ans","which bulb will be brighter"],["conf","how sure you are"],["why","a reason"]].filter(m=>!f[m[0]].value);
+  if(miss.length){
+    $("perr").textContent="Still to choose: "+miss.map(m=>m[1]).join(", ")+".";
+    f[miss[0][0]][0].focus(); return;
+  }
+  $("perr").textContent="";
+  prediction={ans:f.ans.value,conf:f.conf.value,why:f.why.value,own:$("own").value.trim()};
+  $("pset").disabled=true; $("pdone").hidden=false;
+  for(const id of ["lock3","lock5"]) $(id).hidden=true;
+  for(const id of ["lab","check"]) $(id).hidden=false;
+  render(); $("h3h").focus({preventScroll:true}); $("h3h").scrollIntoView();
+};
+function showExplain(){
+  const p=prediction, t=tested;
+  $("lock4").hidden=true; $("explain").hidden=false;
+  $("xp").textContent=`${ANS[p.ans]} (${p.conf})`;
+  $("xw").textContent="Your reason: "+p.why;
+  $("xo").hidden=!p.own; $("xo").textContent="In your words: "+p.own;
+  $("xr").textContent=`Two ${t.r} Ω bulbs in series, ${t.v.toFixed(1)} V battery. Bulb 1: ${W(t.p1)}. Bulb 2: ${W(t.p2)}.`;
+  $("xm").textContent=`Ammeters before, between and after the bulbs: ${A(t.total)}, ${A(t.total)}, ${A(t.total)}.`;
+  $("xq").textContent=p.ans==="same"
+    ?"Your prediction matches the readings. Do the ammeters support your reason too?"
+    :"Your prediction doesn't match the readings. That's useful: it shows you an idea worth checking.";
+}
+
+/* ---------- Practice questions ---------- */
+const QS=[
+ {q:"Two bulbs are in series. An ammeter just before bulb 1 reads 0.40 A. What does an ammeter just after bulb 2 read?",
+  o:[["0 A",0,"If no current came back, charge would have to pile up or vanish inside the bulbs. Set up two in series and compare A1 with A3."],
+     ["0.20 A",0,"This would mean the bulbs use up current. Bulbs transfer energy, but the charge keeps moving. Set up two in series and compare A1, A2 and A3."],
+     ["0.40 A",1,"There is only one path, so the same current passes every point. The bulbs transfer energy from the circuit. They don't use up charge."]]},
+ {q:"One bulb is connected to a battery. You add a second, identical bulb in parallel. What happens to the total current from the battery?",
+  o:[["It stays the same",0,"A battery doesn't supply a fixed current. This one keeps a fixed voltage, and the current depends on what is connected. Compare the battery current for one bulb and for two in parallel."],
+     ["It is cut in half",0,"Adding a bulb in series does that, because it makes the single path harder to get through. A parallel bulb adds a new path instead. Compare A1, A2 and A3 in the parallel circuit."],
+     ["It doubles",1,"Each bulb has the full battery voltage across it, so each one carries the same current as the first bulb did alone. The battery supplies both, so its current doubles."]]},
+ {q:"You have a 10 Ω bulb, a 20 Ω bulb and one battery. When is the 20 Ω bulb the brighter one?",
+  o:[["Only when they are in series",1,"In series both bulbs carry the same current, and P = I²R, so more resistance means more power. In parallel both have the same voltage, and P = V²/R, so more resistance means less power."],
+     ["Only when they are in parallel",0,"In parallel both bulbs have the same voltage across them. Which one lets more current through? Set 10 Ω and 20 Ω in the lab and compare the watts."],
+     ["In both circuits",0,"Resistance alone doesn't decide brightness. Ask what the two bulbs share in each circuit: current or voltage? Set 10 Ω and 20 Ω in the lab and compare the watts."],
+     ["In neither circuit",0,"The lower resistance doesn't always win. In series, which quantity is the same for both bulbs, and which one differs? Set 10 Ω and 20 Ω in the lab and compare the watts."]]}];
+QS.forEach((q,n)=>{
+  const f=document.createElement("form"); f.className="q"; f.autocomplete="off";
+  f.innerHTML=`<fieldset style="margin-bottom:.6rem"><legend>${n+1}. ${q.q}</legend>${q.o.map((o,k)=>`<label class="choice"><input type="radio" name="q${n}" value="${k}">${o[0]}</label>`).join("")}</fieldset><button type="submit">Check answer</button><p class="fb" role="status"></p>`;
+  const fb=f.querySelector(".fb");
+  f.onchange=()=>{fb.textContent="";};
+  f.onsubmit=e=>{
+    e.preventDefault();
+    const c=f["q"+n].value;
+    if(c===""){ fb.textContent="Choose an answer first."; return; }
+    const o=q.o[c];
+    fb.innerHTML=`<b class="${o[1]?"yes":"no"}">${o[1]?"Yes.":"Not yet."}</b> ${o[2]}`;
+  };
+  $("qs").appendChild(f);
+});
+$("again").onclick=()=>{scrollTo(0,0);location.reload();};
+
+/* ---------- Still pictures ---------- */
+$("ppic").innerHTML=wires("series")+battery(0,true)+bulb(110,90,"Bulb 1",0,0,true,"",true)+bulb(250,90,"Bulb 2",0,0,true,"",true);
+$("hook").innerHTML=["A","B"].map((name,r)=>{
+  const y=42+r*70;
+  let h=`<text x="14" y="${y+5}">${name}</text><path d="M36 ${y-14}H350" stroke="${WIRE}" stroke-width="3"/>`;
+  for(let k=0;k<5;k++){
+    const x=66+k*64, bad=k===2, lit=r===1&&!bad;
+    h+=(lit?`<circle cx="${x}" cy="${y+6}" r="24" fill="#ffd75e" opacity=".25"/>`:"")+
+      `<rect x="${x-5}" y="${y-14}" width="10" height="9" fill="#9fb0a9"/><circle cx="${x}" cy="${y+6}" r="12" fill="${lit?"#ffd75e":PANEL}" stroke="#e6eeea" stroke-width="2"/>`+
+      (bad?`<path d="M${x-6} ${y}l12 12m0 -12l-12 12" stroke="#ff9d90" stroke-width="3"/>`:"");
+  }
+  return h;
+}).join("");
+render();
+})();
+</script>
+</body>
+</html>
