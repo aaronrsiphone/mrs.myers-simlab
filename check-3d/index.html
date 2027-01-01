@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D check | Mrs. Myers' Sim Lab</title>
+<link rel="icon" href="data:,">
+<!-- Temporary page for teachers. It tests whether a school device can load three.js, a free 3D library,
+     from a public web address. It isn't linked from the home page. Delete this folder once the answer is known. -->
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1c1a26;--soft:#55525f;--good:#1c6b45;--bad:#a3261b}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a22;--ink:#f6f4fa;--soft:#c3bfce;--good:#7fdcaa;--bad:#ff9d90}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:64rem;margin:0 auto;padding:1.5rem 1rem 3rem;display:grid;gap:1.5rem 2.5rem}
+@media (min-width:48rem){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+h1{font-size:clamp(1.9rem,4.5vw,2.8rem);line-height:1.05;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;line-height:1.3;margin:0 0 .5rem}
+p{margin:0 0 .9rem}
+dl{margin:0 0 1.25rem}dt{color:var(--soft)}dd{margin:0 0 .6rem;font-weight:700}
+.yes{color:var(--good)}.no{color:var(--bad)}
+#stage{height:min(30rem,70vh);background:#ff8364;border-radius:.9rem;overflow:hidden;touch-action:pan-y;cursor:grab}
+canvas{display:block}
+button{font:inherit;min-height:2.75rem;padding:.4rem 1rem;margin:.75rem .5rem 0 0;border:1px solid #6f6c7c;border-radius:.5rem;background:none;color:inherit;cursor:pointer}
+a{color:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<div>
+<h1>Will 3D work at school?</h1>
+<p>Open this page on a student Chromebook, signed in as a student and on the school's Wi-Fi. It checks itself.</p>
+<div role="status"><h2 id="verdict">Checking. This can take up to 40 seconds.</h2><p id="next"></p></div>
+<dl>
+<dt>This site opens</dt><dd class="yes">Yes</dd>
+<dt>3D library loads from the web</dt><dd id="lib">Checking</dd>
+<dt>This device can draw 3D</dt><dd id="gl">Checking</dd>
+<dt>Drawing speed</dt><dd id="fps">Checking</dd>
+</dl>
+<noscript><p class="no">JavaScript is turned off on this device, so the simulations won't work either.</p></noscript>
+<p><a href="../">Mrs. Myers' Sim Lab</a></p>
+</div>
+<div>
+<div id="stage" role="img" aria-label="Three-dimensional model of a DNA double helix"></div>
+<div id="turn" hidden><button type="button" data-d="-0.5">Turn left</button><button type="button" data-d="0.5">Turn right</button></div>
+</div>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const VERSION="0.187.0";
+const PLACES=[["jsDelivr","https://cdn.jsdelivr.net/npm/three@"+VERSION+"/build/three.module.js"],
+              ["unpkg","https://unpkg.com/three@"+VERSION+"/build/three.module.js"]];
+function put(id,text,good){ $(id).textContent=text; $(id).className=good===undefined?"":good?"yes":"no"; }
+function finish(text,good,next){ put("verdict",text,good); $("next").textContent=next; }
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("too slow")),ms))]);
+
+async function load(){
+  for(const [name,url] of PLACES){
+    const t=performance.now();
+    try{ const T=await within(import(url),20000); return {T,name,secs:(performance.now()-t)/1000}; }
+    catch(e){ /* blocked, offline or too slow: try the next address */ }
+  }
+  return null;
+}
+
+function draw(T){
+  const box=$("stage"), r=new T.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  box.appendChild(r.domElement);
+  const scene=new T.Scene(), cam=new T.PerspectiveCamera(30,1,1,400), dna=new T.Group();
+  cam.position.set(0,16,100); cam.lookAt(0,0,0);
+  scene.add(dna,new T.HemisphereLight(0xffffff,0xc08070,2.4));
+  const sun=new T.DirectionalLight(0xffffff,1.8); sun.position.set(-20,40,50); scene.add(sun);
+  /* Right-handed helix: 10.5 pairs per turn, 3.4 angstroms apart, 20 wide. Strands aren't opposite
+     each other, which gives the major and minor grooves. */
+  const N=14, at=(i,side)=>{const a=(i-(N-1)/2)*2*Math.PI/10.5+side*1.3;
+    return new T.Vector3(9*Math.cos(a),(i-(N-1)/2)*3.4,-9*Math.sin(a));};
+  const mat=c=>new T.MeshLambertMaterial({color:c});
+  const COLOR={A:mat(0xffd23f),T:mat(0x2b59c3),G:mat(0x7b2d8b),C:mat(0xffffff)}, MATE={A:"T",T:"A",G:"C",C:"G"};
+  const strand=mat(0xfff1e6), up=new T.Vector3(0,1,0), rod=new T.CylinderGeometry(0.95,0.95,1,10);
+  for(const side of [-1,1]){
+    const pts=[]; for(let i=-0.5;i<=N-0.5;i+=0.5) pts.push(at(i,side));
+    dna.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),120,1.3,10),strand));
+  }
+  const bar=(a,b,m)=>{const k=new T.Mesh(rod,m), d=b.clone().sub(a);
+    k.position.copy(a).add(b).multiplyScalar(0.5); k.scale.y=d.length(); k.quaternion.setFromUnitVectors(up,d.normalize()); dna.add(k);};
+  [..."CGTAAGTCACTGCA"].forEach((b,i)=>{const p=at(i,-1),q=at(i,1),m=p.clone().add(q).multiplyScalar(0.5); bar(p,m,COLOR[b]); bar(m,q,COLOR[MATE[b]]);});
+
+  const show=()=>r.render(scene,cam);
+  const size=()=>{r.setSize(box.clientWidth,box.clientHeight); cam.aspect=box.clientWidth/box.clientHeight; cam.updateProjectionMatrix(); show();};
+  new ResizeObserver(size).observe(box); size();
+  let x=null;
+  box.onpointerdown=e=>{x=e.clientX; box.setPointerCapture(e.pointerId);};
+  box.onpointermove=e=>{if(x!==null){dna.rotation.y+=(e.clientX-x)*0.01; x=e.clientX; show();}};
+  box.onpointerup=box.onpointercancel=()=>{x=null;};
+  $("turn").hidden=false;
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{dna.rotation.y+=+b.dataset.d; show();});
+  return turn=>{dna.rotation.y+=turn; show();};
+}
+
+/* Turn the model for 3 seconds and count frames. */
+const speed=turn=>new Promise(done=>{
+  let n=0,t0=0;
+  requestAnimationFrame(function f(t){
+    if(!t0) t0=t; else n++;
+    turn(0.02);
+    if(t-t0<3000) requestAnimationFrame(f); else done(Math.round(n*1000/(t-t0)));
+  });
+});
+
+(async function(){
+  const got=await load();
+  if(got) put("lib",`Yes, from ${got.name} in ${got.secs.toFixed(1)} seconds`,true);
+  else{
+    put("lib","No",false); put("gl","Not tested"); put("fps","Not tested");
+    finish("The 3D library didn't load.",false,"The school network may be blocking it, or the connection dropped. Try once more, then tell Claude it didn't load. The lab can still be built with the library stored on this site.");
+    return;
+  }
+  let turn;
+  try{ turn=draw(got.T); put("gl","Yes",true); }
+  catch(e){
+    $("stage").textContent=""; put("gl","No",false); put("fps","Not tested");
+    finish("The library loads, but this device can't draw 3D.",false,"Tell Claude this result. The lab would need flat pictures on this device.");
+    return;
+  }
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+    put("fps","Not tested, because this device asks for less motion");
+    finish("Yes, 3D works here.",true,"Drag the DNA to turn it, and see if it feels smooth. Then tell Claude what you saw.");
+    return;
+  }
+  const fps=await speed(turn), ok=fps>=20;
+  put("fps",`${fps} frames per second`,ok);
+  finish(ok?"Yes, 3D works here.":"3D works here, but it's slow.",ok,"Drag the DNA to turn it. Then tell Claude this result and the drawing speed.");
+})();
+})();
+</script>
+</body>
+</html>
