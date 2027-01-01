@@ -7,23 +7,34 @@
 <meta name="description" content="Predict, test and explain how current behaves in series and parallel bulb circuits.">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:#f6f8f7;--card:#fff;--ink:#17231f;--soft:#4b5b55;--line:#c3cec9;--edge:#6d7d76;--phy:#8a4b00;--on-phy:#fff;--bad:#a3261b;--good:#1c6b45}
-@media (prefers-color-scheme:dark){:root{--bg:#121a17;--card:#1a2420;--ink:#eaf1ee;--soft:#a9bab3;--line:#35443e;--edge:#82938b;--phy:#f2b366;--on-phy:#20140a;--bad:#ff9d90;--good:#74d3a2}}
+:root{color-scheme:light dark;--bg:#fff;--card:#f3f5fd;--ink:#1c1a26;--soft:#55525f;--line:#d3d0dc;--edge:#6f6c7c;--phy:#2450b8;--on-phy:#fff;--bad:#a3261b;--good:#1c6b45}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a22;--card:#272631;--ink:#f6f4fa;--soft:#c3bfce;--line:#3f3c4b;--edge:#8d8999;--phy:#a9c0ff;--on-phy:#1c1a26;--bad:#ff9d90;--good:#7fdcaa}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header,main,footer{max-width:68rem;margin:0 auto;padding:0 1rem}
-header{padding-top:1.25rem;padding-bottom:1.5rem}
-h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:1rem 0 0;text-wrap:balance}
-h2{font-size:1.5rem;line-height:1.25;margin:0 0 .75rem}
+header,main>section,footer{padding-inline:max(1rem,calc(50% - 33rem))}
+/* Blue at the top and navy at the bottom, both edge to edge. */
+.blue,.navy{--ink:#fff;--soft:#dbe4ff;--phy:#fff;color:#fff}
+.blue{background:#2450b8}.navy{background:#0f225c}
+header{padding-top:1rem}
+header a{display:inline-block;padding:.5rem 0;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:.6rem 0 0;text-wrap:balance}
+h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0 0 .9rem}
 h3{font-size:1.1rem;line-height:1.35;margin:1.5rem 0 .5rem}
 p,ul,ol{margin:0 0 .9rem;max-width:42rem}
 ul,ol{padding-left:1.4rem}
 li{margin-bottom:.35rem}
 a{color:var(--phy)}
-main>section{border-top:1px solid var(--line);padding:1.75rem 0}
+main>section{padding-block:2.5rem}
+main>section+section:not(.navy){border-top:1px solid var(--line)}
+main>.hook{display:grid;gap:1rem 3rem;padding-block:1.5rem 0;overflow:hidden}
+.hook+section{border-top:0!important}
+.hook p{font-size:1.15rem}
+.hook .pic{background:none;border-radius:0;overflow:visible;max-width:31rem}
+@media (min-width:52rem){main>.hook{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
 .soft{color:var(--soft)}
-.step{color:var(--phy)}
+.step{display:inline-grid;place-items:center;width:1.55em;height:1.55em;margin-right:.3em;border-radius:50%;background:var(--phy);color:var(--on-phy);font-size:.8em;letter-spacing:0;vertical-align:.08em}
+.blue .step{color:#2450b8}
 :focus-visible{outline:3px solid var(--phy);outline-offset:3px}
 h2:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -37,12 +48,13 @@ fieldset:disabled .choice{cursor:default}
 .row .choice{margin:0}
 button{font:inherit;min-height:2.75rem;padding:.4rem 1rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--card);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover,.choice:hover{border-color:var(--phy)}
 button.main{background:var(--phy);border-color:var(--phy);color:var(--on-phy);font-weight:650}
 textarea{display:block;width:100%;max-width:42rem;font:inherit;padding:.6rem .8rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--card);color:var(--ink);resize:vertical}
 .field{display:block;font-weight:650;margin-bottom:.4rem}
 .error{color:var(--bad);font-weight:650}
-.pic{display:block;width:100%;height:auto;background:#101c18;border-radius:.75rem}
-.pic text{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f3f7f5;paint-order:stroke;stroke:#101c18;stroke-width:4px;stroke-linejoin:round}
+.pic{display:block;width:100%;height:auto;background:#0f225c;border-radius:.75rem}
+.pic text{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#ffffff;paint-order:stroke;stroke:#0f225c;stroke-width:4px;stroke-linejoin:round}
 .pic text.in{stroke:none}
 .small{max-width:27rem}
 .lab{display:grid;gap:1.25rem;margin-top:1rem}
@@ -76,23 +88,26 @@ summary{cursor:pointer;min-height:2.75rem;padding:.55rem 0;font-weight:650;color
 .fb{margin-top:.75rem;min-height:1.5em}
 .fb b.yes{color:var(--good)}.fb b.no{color:var(--bad)}
 footer{padding-bottom:3rem}
+footer.soft{color:var(--soft)}
 </style>
 </head>
 <body>
-<header>
-<a href="../../">Mrs. Myers' Sim Lab</a>
+<header class="blue">
+<a href="../../#physics">Back to physics labs</a>
 <h1>Series and parallel circuits</h1>
 </header>
 <main>
 
-<section aria-labelledby="h1h">
-<h2 id="h1h"><span class="step">1.</span> One bulb fails. What happens to the rest?</h2>
+<section class="blue hook" aria-labelledby="h1h">
+<div>
+<h2 id="h1h"><span class="step">1</span> One bulb fails. What happens to the rest?</h2>
 <p>One bulb in a string of lights burns out. Sometimes the whole string goes dark. Sometimes only that bulb does. Why?</p>
-<svg class="pic small" viewBox="0 0 360 150" role="img" aria-label="Two strings of five lights, each with one failed bulb marked with an X. In string A every bulb is dark. In string B the other four bulbs are still lit." id="hook"></svg>
+</div>
+<svg class="pic" viewBox="0 0 400 270" role="img" aria-label="Two strings of five lights, each with one failed bulb marked with an X. In string A every bulb is dark. In string B the other four bulbs are still lit." id="hook"></svg>
 </section>
 
 <section aria-labelledby="h2h">
-<h2 id="h2h"><span class="step">2.</span> Predict</h2>
+<h2 id="h2h"><span class="step">2</span> Predict</h2>
 <p>Here are two identical bulbs connected in series, which means one after the other in a single loop. Bulb 1 is the first one after the battery's + terminal.</p>
 <svg class="pic small" viewBox="0 0 360 285" role="img" aria-label="A battery and two identical bulbs in one loop. From the battery's plus terminal the wire goes to bulb 1, then bulb 2, then back to the minus terminal." id="ppic"></svg>
 <form id="pform" autocomplete="off" novalidate style="margin-top:1.25rem">
@@ -124,7 +139,7 @@ footer{padding-bottom:3rem}
 </section>
 
 <section aria-labelledby="h3h">
-<h2 id="h3h" tabindex="-1"><span class="step">3.</span> Observe</h2>
+<h2 id="h3h" tabindex="-1"><span class="step">3</span> Observe</h2>
 <p class="soft" id="lock3">Lock in your prediction to open the circuit lab.</p>
 <div id="lab" hidden>
 <p>An ammeter measures current. The ammeters here are labeled A1, A2 and so on. A bulb's brightness follows its power, in watts.</p>
@@ -182,7 +197,7 @@ footer{padding-bottom:3rem}
 </section>
 
 <section aria-labelledby="h4h">
-<h2 id="h4h"><span class="step">4.</span> Explain</h2>
+<h2 id="h4h"><span class="step">4</span> Explain</h2>
 <p class="soft" id="lock4">This opens after you test two equal bulbs in series in the circuit lab.</p>
 <div id="explain" hidden>
 <div class="compare">
@@ -201,7 +216,7 @@ footer{padding-bottom:3rem}
 </section>
 
 <section aria-labelledby="h5h">
-<h2 id="h5h"><span class="step">5.</span> Check</h2>
+<h2 id="h5h"><span class="step">5</span> Check</h2>
 <p class="soft" id="lock5">Lock in your prediction to open the practice questions.</p>
 <div id="check" hidden>
 <p>These are for practice. You can change your answer and try again.</p>
@@ -210,7 +225,7 @@ footer{padding-bottom:3rem}
 </div>
 </section>
 
-<section aria-labelledby="h6h">
+<section class="navy" aria-labelledby="h6h">
 <h2 id="h6h">What this model leaves out</h2>
 <ul>
 <li>A real bulb's resistance rises as its filament heats up. Here it stays at the value you set.</li>
@@ -222,13 +237,13 @@ footer{padding-bottom:3rem}
 </ul>
 </section>
 </main>
-<footer class="soft">The numbers on this page are calculated from Ohm's law. They aren't measurements of real bulbs.</footer>
+<footer class="navy soft">The numbers on this page are calculated from Ohm's law. They aren't measurements of real bulbs.</footer>
 
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const PANEL="#101c18", WIRE="#c58d57";
+const PANEL="#0f225c", WIRE="#e39a62";
 
 /* ---------- Model: ideal battery, ideal wires, bulbs as fixed resistors ----------
    Voltage is null when a bulb carries no current; the page shows "not shown". */
@@ -260,37 +275,40 @@ const NAMES={one:"One bulb",series:"Two in series",parallel:"Two in parallel"};
 const MAXP=12*12/5;                       // brightest bulb the sliders allow
 const glow=p=>Math.pow(p/MAXP,0.4);       // rises with power, spread out so dim bulbs differ
 
+/* Glass color: off is panel navy, dim is amber, bright is yellow. */
+const mix=(a,b,u)=>"rgb("+a.map((c,k)=>Math.round(c+(b[k]-c)*u)).join(" ")+")";
+const glass=g=>g<0.25?mix([15,34,92],[184,116,20],g/0.25):mix([184,116,20],[255,210,63],(g-0.25)/0.75);
+
 function bulb(x,y,name,r,p,inPlace,id,blank){
   let h="";
   if(!inPlace){
     h+=`<rect x="${x-20}" y="${y-5}" width="40" height="10" fill="${PANEL}"/>`+
-       `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#9fb0a9" stroke-width="2" stroke-dasharray="4 5"/>`+
+       `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#aebfee" stroke-width="2" stroke-dasharray="4 5"/>`+
        `<circle cx="${x-20}" cy="${y}" r="4" fill="${WIRE}"/><circle cx="${x+20}" cy="${y}" r="4" fill="${WIRE}"/>`;
   }else{
     const g=blank?0:glow(p);
     if(g>0){
-      h+=`<radialGradient id="${id}"><stop offset="0.25" stop-color="#ffd75e" stop-opacity="${(0.25+0.75*g).toFixed(3)}"/><stop offset="1" stop-color="#ffd75e" stop-opacity="0"/></radialGradient>`+
+      h+=`<radialGradient id="${id}"><stop offset="0.25" stop-color="#ffbe3a" stop-opacity="${(0.25+0.75*g).toFixed(3)}"/><stop offset="1" stop-color="#ffbe3a" stop-opacity="0"/></radialGradient>`+
          `<circle cx="${x}" cy="${y}" r="${(22+38*g).toFixed(1)}" fill="url(#${id})"/>`;
     }
-    h+=`<circle cx="${x}" cy="${y}" r="20" fill="${PANEL}"/>`+
-       `<circle cx="${x}" cy="${y}" r="20" fill="#ffd75e" fill-opacity="${(g*0.95).toFixed(3)}" stroke="#e6eeea" stroke-width="2"/>`+
-       `<path d="M${x-20} ${y}h8l4 -8 5 16 6 -16 5 16 4 -8h8" fill="none" stroke="${g>0.3?"#5a3200":"#e0b070"}" stroke-width="2" stroke-linejoin="round"/>`;
+    h+=`<circle cx="${x}" cy="${y}" r="20" fill="${glass(g)}" stroke="#eaf0ff" stroke-width="2"/>`+
+       `<path d="M${x-20} ${y}h8l4 -8 5 16 6 -16 5 16 4 -8h8" fill="none" stroke="${g>0.4?"#5a3200":"#ffe2ad"}" stroke-width="2" stroke-linejoin="round"/>`;
   }
   h+=`<text x="${x}" y="${y-29}" text-anchor="middle">${name}</text>`;
   if(!blank) h+=`<text x="${x}" y="${y+39}" text-anchor="middle">${inPlace?r+" Ω, "+W(p):"removed"}</text>`;
   return h;
 }
 function meter(x,y,n,val,tx,ty,anchor){
-  return `<circle cx="${x}" cy="${y}" r="14" fill="#f3f7f5" stroke="#8fa39b" stroke-width="2"/>`+
-    `<text class="in" x="${x}" y="${y+5}" text-anchor="middle" style="fill:#101c18">A${n}</text>`+
+  return `<circle cx="${x}" cy="${y}" r="14" fill="#ffffff" stroke="#aebfee" stroke-width="2"/>`+
+    `<text class="in" x="${x}" y="${y+5}" text-anchor="middle" style="fill:#1c1a26">A${n}</text>`+
     `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${A(val)}</text>`;
 }
 function battery(v,blank){
-  return `<rect x="122" y="232" width="110" height="36" rx="5" fill="#2f6f9f" stroke="#e6eeea" stroke-width="2"/>`+
-    `<rect x="113" y="242" width="9" height="16" rx="2" fill="#e6eeea"/>`+
-    `<text class="in" x="136" y="255" text-anchor="middle" style="font-size:18px">+</text>`+
-    `<text class="in" x="219" y="255" text-anchor="middle" style="font-size:18px">−</text>`+
-    `<text class="in" x="177" y="255" text-anchor="middle">${blank?"Battery":v.toFixed(1)+" V"}</text>`;
+  return `<rect x="122" y="232" width="110" height="36" rx="5" fill="#ff8364" stroke="#eaf0ff" stroke-width="2"/>`+
+    `<rect x="113" y="242" width="9" height="16" rx="2" fill="#eaf0ff"/>`+
+    `<text class="in" x="136" y="255" text-anchor="middle" style="fill:#1c1a26;font-size:18px">+</text>`+
+    `<text class="in" x="219" y="255" text-anchor="middle" style="fill:#1c1a26;font-size:18px">−</text>`+
+    `<text class="in" x="177" y="255" text-anchor="middle" style="fill:#1c1a26">${blank?"Battery":v.toFixed(1)+" V"}</text>`;
 }
 /* Wire paths, listed in the direction of conventional current.
    "gap" holds the bulbs on that path, as [bulb number, x, y]. */
@@ -498,14 +516,18 @@ $("again").onclick=()=>{scrollTo(0,0);location.reload();};
 
 /* ---------- Still pictures ---------- */
 $("ppic").innerHTML=wires("series")+battery(0,true)+bulb(110,90,"Bulb 1",0,0,true,"",true)+bulb(250,90,"Bulb 2",0,0,true,"",true);
-$("hook").innerHTML=["A","B"].map((name,r)=>{
-  const y=42+r*70;
-  let h=`<text x="14" y="${y+5}">${name}</text><path d="M36 ${y-14}H350" stroke="${WIRE}" stroke-width="3"/>`;
+const hills='<path d="M-1600 236Q-900 196 -420 226Q-200 242 0 226Q90 196 190 222T400 212T1600 226V480H-1600Z" fill="#16307a"/><path d="M-1600 256Q-700 232 -420 250Q-200 262 0 250Q130 232 250 252T400 244T1600 254V480H-1600Z" fill="#0f225c"/>';
+$("hook").innerHTML='<radialGradient id="halo"><stop offset=".3" stop-color="#ffe08a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>'+hills+
+  '<path d="M33 14h11V300H33zM371 14h11V300H371z" fill="#0a1740"/><path d="M33 14h4V300h-4zM371 14h4V300h-4z" fill="#3c5bb8"/>'+
+  ["A","B"].map((name,r)=>{
+  const top=24+r*96, sag=34;               // the wire hangs as a shallow curve
+  let h=`<text x="10" y="${top+6}" style="font-size:20px">${name}</text><path d="M38 ${top}Q207 ${top+2*sag} 376 ${top}" fill="none" stroke="#0a1740" stroke-width="4"/>`;
   for(let k=0;k<5;k++){
-    const x=66+k*64, bad=k===2, lit=r===1&&!bad;
-    h+=(lit?`<circle cx="${x}" cy="${y+6}" r="24" fill="#ffd75e" opacity=".25"/>`:"")+
-      `<rect x="${x-5}" y="${y-14}" width="10" height="9" fill="#9fb0a9"/><circle cx="${x}" cy="${y+6}" r="12" fill="${lit?"#ffd75e":PANEL}" stroke="#e6eeea" stroke-width="2"/>`+
-      (bad?`<path d="M${x-6} ${y}l12 12m0 -12l-12 12" stroke="#ff9d90" stroke-width="3"/>`:"");
+    const u=(k+.5)/5, x=38+338*u, y=top+4*sag*u*(1-u), bad=k===2, lit=r===1&&!bad;
+    h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">`+(lit?'<circle cy="27" r="42" fill="url(#halo)"/>':"")+
+      `<path d="M-7 -3h14v13h-14z" fill="#0a1740"/><path d="M-7 9C-20 18 -19 42 0 46C19 42 20 18 7 9Z" fill="${lit?"#ffd23f":"#16307a"}" stroke="${lit?"none":"#c9d6ff"}" stroke-width="2.5"/>`+
+      (lit?'<path d="M-9 20Q-12 28 -7 35" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>':"")+
+      (bad?'<path d="M-7 21l14 14m0 -14l-14 14" stroke="#ff8364" stroke-width="5" stroke-linecap="round"/>':"")+'</g>';
   }
   return h;
 }).join("");
