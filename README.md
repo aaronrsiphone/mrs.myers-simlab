@@ -11,7 +11,7 @@ Each simulation is one web page. It opens in any browser, including on a school 
 | Class | Unit | Simulations |
 |---|---|---|
 | Biology | DNA | None yet |
-| Physics | Electric circuits | None yet |
+| Physics | Electric circuits | [Series and parallel circuits](https://aaronrsiphone.github.io/mrs.myers-simlab/physics/series-parallel/) |
 | Chemistry | The mole | None yet |
 
 ## Asking for a simulation or a change
